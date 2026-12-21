@@ -12,21 +12,7 @@ Claude Launcher 是一个 Claude Code 的启动器 + 守护进程，通过它启
 
 工作原理、已知限制和维护方法见 [docs/design.md](docs/design.md)。
 
-## 1. 目录和文件说明
-
-- [安装](#安装)
-  - [从源码安装](#从源码安装)
-  - [便携版安装](#便携版安装)
-- [首次配置](#首次配置)
-- [配置文件 launcher.toml](#配置文件-launchertoml)
-- [launcher.exe：启动应用](#launcherexe启动应用)
-- [install.ps1：从源码安装与更新](#installps1从源码安装与更新)
-- [firewall.ps1：管理防火墙规则](#firewallps1管理防火墙规则)
-- [launcher-cli.exe：诊断](#launcher-cliexe诊断)
-- [其他工具](#其他工具)
-- [常见问题](#常见问题)
-
-## 2. 安装
+## 1. 安装
 
 有两种方式，任选其一：
 
@@ -37,7 +23,7 @@ Claude Launcher 是一个 Claude Code 的启动器 + 守护进程，通过它启
 
 两种方式都不需要管理员权限，也不写注册表。安装后请继续完成[首次配置](#首次配置)。
 
-### 2.1 从源码安装
+### 1.1 从源码安装
 
 在项目根目录的 PowerShell 中执行：
 
@@ -53,7 +39,7 @@ Claude Launcher 是一个 Claude Code 的启动器 + 守护进程，通过它启
 
 **更新**：拉取新代码后，从托盘退出 Launcher，再执行一次同样的命令。已有的配置会保留。
 
-### 2.2 便携版安装
+### 1.2 便携版安装
 
 **1. 下载**：下载地址：（待补充）
 
@@ -94,7 +80,7 @@ Copy-Item .\launcher.example.toml .\launcher.toml
 - **更新**：从托盘退出 Launcher，用新版本的文件覆盖除 `launcher.toml` 以外的文件。
 - 整个目录可以移动或复制到其他位置；移动后需要更新右键菜单等指向旧路径的命令。
 
-## 3. 首次配置
+## 2. 首次配置
 
 以下命令都在安装目录中执行：
 
@@ -125,14 +111,14 @@ cd $env:APPDATA\claude-launcher
 
 检查过滤器时会自动操作 Astrill 窗口几秒，期间请勿移动鼠标。托盘图标出现绿色勾表示应用已启动并在监控中。
 
-## 4. 卸载
+## 3. 卸载
 
 1. 保存应用内容，从托盘退出 Launcher。
 2. 在安装目录中，以管理员身份运行 `.\scripts\firewall.ps1 remove`，删除全部防火墙规则。
 3. 删除右键菜单等自己添加的注册表项。
 4. 删除安装目录。
 
-## 5. 配置文件 launcher.toml
+## 4. 配置文件 launcher.toml
 
 程序读取 **exe 所在目录**的 `launcher.toml`，安装后即 `%APPDATA%\claude-launcher\launcher.toml`。`launcher.example.toml` 只是示例，程序不会读取它。
 
@@ -168,7 +154,7 @@ site_filter = "Tunnel all sites"
 
 Windows 路径请用**单引号**，这样反斜杠不需要转义。
 
-### 5.1 环境变量
+### 4.1 环境变量
 
 `path`、`related` 和 `astrill.path` 中可以使用 `%变量名%`，读取配置时展开，名称不区分大小写：
 
@@ -187,7 +173,7 @@ path = '%ProgramFiles(x86)%\Astrill\astrill.exe'
 - 防火墙规则使用展开后的完整路径。修改变量的值后，要重新运行 `firewall.ps1 install`。
 - 其他字段不展开：`args` 原样传给应用；`command` 由 PowerShell 执行，请用 `$env:USERPROFILE` 这样的写法。
 
-### 5.2 `[[app]]`
+### 4.2 `[[app]]`
 
 | 字段 | 必填 | 说明 |
 |:---|:---|:---|
@@ -199,7 +185,7 @@ path = '%ProgramFiles(x86)%\Astrill\astrill.exe'
 
 不指定名称时启动**第一个**应用。
 
-### 5.3 通过 PowerShell 启动
+### 4.3 通过 PowerShell 启动
 
 写了 `command` 就执行这条命令，而不是直接启动 `path`：
 
@@ -221,7 +207,7 @@ command = '''powershell.exe -Command "Set-Location -LiteralPath '{location}'; ex
 - `example.exe` 退出后窗口随之关闭。想保留窗口可以加 `-NoExit`，这时 Launcher 会继续监控，直到窗口关闭。
 - 在这个窗口里运行的其他程序也会随应用一起被终止，但没有防火墙规则保护，需要时写进 `related`。
 
-### 5.4 `[service]` 和 `[astrill]`
+### 4.4 `[service]` 和 `[astrill]`
 
 | 字段 | 说明 |
 |:---|:---|
@@ -233,7 +219,7 @@ command = '''powershell.exe -Command "Set-Location -LiteralPath '{location}'; ex
 | `astrill.application_filter` | 要求的 Application Filter，与界面文字完全一致 |
 | `astrill.site_filter` | 要求的 Site Filter，与界面文字完全一致 |
 
-### 5.5 修改后何时生效
+### 4.5 修改后何时生效
 
 | 修改内容 | 何时生效 |
 |:---|:---|
@@ -241,7 +227,7 @@ command = '''powershell.exe -Command "Set-Location -LiteralPath '{location}'; ex
 | 增加应用，或修改 `path`、`related` | 同上，但要先重新运行 `firewall.ps1 install` |
 | `[service]`、`[astrill]` | 监控期间会拒绝启动新实例，需从托盘退出后重新启动 |
 
-## 6. launcher.exe：启动应用
+## 5. launcher.exe：启动应用
 
 ```text
 launcher.exe [应用名称 [--location 目录] [附加参数…]]
@@ -257,7 +243,7 @@ launcher.exe --help
 
 使用 `--location` 或附加参数时必须写应用名称；名称含空格时加引号。参数中的相对路径由应用按工作目录解析。
 
-### 6.1 示例
+### 5.1 示例
 
 ```powershell
 # 启动配置中的第一个应用
@@ -273,7 +259,7 @@ launcher.exe --help
 .\launcher.exe notepad "C:\my docs\a.txt" -n20
 ```
 
-### 6.2 在右键菜单中启动命令行应用
+### 5.2 在右键菜单中启动命令行应用
 
 命令行应用会在新的控制台窗口中打开。`path` 要写**完整路径**，可以用 `(Get-Command example.exe).Source` 查到；需要经过 PowerShell 时再加上 [`command`](#通过-powershell-启动)：
 
@@ -300,7 +286,7 @@ foreach ($key in 'Directory\Background', 'Directory') {
 }
 ```
 
-### 6.3 多次执行
+### 5.3 多次执行
 
 每执行一次命令就启动一个实例，所有应用共用一个托盘图标：
 
@@ -314,7 +300,7 @@ foreach ($key in 'Directory\Background', 'Directory') {
 - 能否多开取决于应用本身。例如 Notepad++ 需要在 `args` 中加 `-multiInst`，否则新实例会把文件交给已有的窗口。
 - 如果应用已经在运行，但不是由 Launcher 启动的，会拒绝启动，请先关闭它。
 
-### 6.4 托盘图标
+### 5.4 托盘图标
 
 | 图标 | 状态 |
 |:---|:---|
@@ -333,11 +319,11 @@ foreach ($key in 'Directory\Background', 'Directory') {
 
 全部应用正常关闭后，Launcher 自动退出。
 
-### 6.5 网络设定变化时
+### 5.5 网络设定变化时
 
 ProxiFyre 停止、Astrill 退出、VPN 断开或重连（切换服务器、修改过滤器都会重连）时，所有应用会被**立即强制终止，未保存的内容会丢失**。请先保存再改动 VPN 设置。
 
-### 6.6 退出
+### 5.6 退出
 
 命令会立即返回，不等应用结束，检查结果请看通知、托盘图标或日志。
 
@@ -346,7 +332,7 @@ ProxiFyre 停止、Astrill 退出、VPN 断开或重连（切换服务器、修�
 | 0 | 请求已交给正在运行的 Launcher，或 Launcher 正常退出 |
 | 2 | 名称或配置有误、无法交接请求等，同时会弹窗说明 |
 
-## 7. install.ps1：从源码安装与更新
+## 6. install.ps1：从源码安装与更新
 
 ```text
 .\scripts\install.ps1 [-Destination 目录]
@@ -379,7 +365,7 @@ ProxiFyre 停止、Astrill 退出、VPN 断开或重连（切换服务器、修�
 - 不要同时运行安装目录和 `target\release` 中的 Launcher，它们互不知晓，可能同时操作 Astrill。
 - 卸载方法见[卸载](#卸载)。
 
-### 7.1 生成便携版
+### 6.1 生成便携版
 
 ```powershell
 .\scripts\package.ps1
@@ -387,7 +373,7 @@ ProxiFyre 停止、Astrill 退出、VPN 断开或重连（切换服务器、修�
 
 编译后生成 `dist\claude-launcher-<版本>.zip`，内容见[便携版安装](#便携版安装)，版本号取自 `Cargo.toml`。同名文件会被覆盖。
 
-## 8. firewall.ps1：管理防火墙规则
+## 7. firewall.ps1：管理防火墙规则
 
 规则禁止指定程序使用 VPN 以外的网络，作为监控之外的第二道保障。没有规则的应用无法通过检查。
 
@@ -411,7 +397,7 @@ ProxiFyre 停止、Astrill 退出、VPN 断开或重连（切换服务器、修�
 
 不带 `-Program` 时，脚本通过 `launcher-cli.exe` 读取配置：在安装目录中运行时用安装目录的配置，在项目目录中运行时用 `target\release` 的配置。请使用安装目录中的脚本。
 
-### 8.1 示例
+### 7.1 示例
 
 ```powershell
 # 为配置中的全部应用安装规则（增加应用或修改路径后都要执行）
@@ -435,7 +421,7 @@ ProxiFyre 停止、Astrill 退出、VPN 断开或重连（切换服务器、修�
 
 从配置中删掉应用不会自动删除它的规则，需要用 `remove -Program` 清理。
 
-### 8.2 用 probe 验证
+### 7.2 用 probe 验证
 
 分别在 VPN 连接和断开时执行：
 
@@ -446,11 +432,11 @@ ProxiFyre 停止、Astrill 退出、VPN 断开或重连（切换服务器、修�
 
 断开 VPN 会终止正在监控的应用，测试前请先保存并关闭它们。
 
-### 8.3 规则的影响
+### 7.3 规则的影响
 
 规则**一直有效**，与 Launcher 是否运行无关：不通过 Launcher 直接打开这些应用时，它们同样只能使用 VPN，也不能访问局域网。本机回环地址（`127.0.0.1`）不受限制。
 
-## 9. launcher-cli.exe：诊断
+## 8. launcher-cli.exe：诊断
 
 只检查和观察，不启动也不终止应用。读取同一份 `launcher.toml`，检查其中**全部**应用的防火墙规则。
 
@@ -467,7 +453,7 @@ launcher-cli.exe --help
 | `watch` | 持续显示服务、Astrill 和 VPN 的变化，并保存到当前目录的 `watch-<时间>.log`；按 Ctrl+C 结束 | 否 |
 | `programs` | 列出需要防火墙规则的程序，供 `firewall.ps1` 使用 | 否 |
 
-### 9.1 示例
+### 8.1 示例
 
 ```powershell
 # 快速判断哪一项不符合
@@ -487,11 +473,11 @@ $LASTEXITCODE
 | 1 | 检查未通过 |
 | 2 | 参数或配置有误 |
 
-## 10. 其他工具
+## 9. 其他工具
 
 这两个工具只读取信息，用于排查问题或适配新版 Astrill，平时用不到。它们不会安装到安装目录，请在**项目根目录**中运行。
 
-### 10.1 vpn-snapshot.ps1：记录网络状态
+### 9.1 vpn-snapshot.ps1：记录网络状态
 
 ```text
 .\scripts\vpn-snapshot.ps1 [-Label] <标签>
@@ -506,7 +492,7 @@ $LASTEXITCODE
 Compare-Object (Get-Content .\snapshot-off.txt) (Get-Content .\snapshot-on.txt)
 ```
 
-### 10.2 uia-dump.exe：导出窗口控件
+### 9.2 uia-dump.exe：导出窗口控件
 
 ```text
 uia-dump.exe [--process 进程名] [--delay 秒数] [--out 文件]
@@ -524,7 +510,7 @@ uia-dump.exe [--process 进程名] [--delay 秒数] [--out 文件]
 
 导出结果中的邮箱会自动隐藏，但仍可能包含其他个人信息，分享前请先检查。
 
-## 11. 常见问题
+## 10. 常见问题
 
 先看安装目录的 `launcher.log`，或运行 `launcher-cli.exe --check system` 看是哪一项没有通过。
 
