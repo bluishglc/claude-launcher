@@ -1,0 +1,4 @@
+# 开发时 cargo run 使用项目根目录的 dev.toml，不读 target 目录下的配置。
+# dev.toml 由各人自行创建（可复制 launcher.example.toml），不提交。
+[env]
+APP_LAUNCHER_CONFIG = { value = "dev.toml", relative = true }

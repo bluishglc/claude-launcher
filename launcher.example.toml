@@ -1,0 +1,27 @@
+# 每个应用一段 [[app]]。launcher.exe 不写名称时启动第一个。
+# related 是应用会启动的其他联网程序。增加应用或修改路径后需重新运行 scripts\firewall.ps1 install。
+[[app]]
+name = "claude [ new ]"
+path = '%USERPROFILE%\.local\bin\claude.exe'
+command = '''powershell.exe -Command "Set-Location -LiteralPath '{location}'; claude.exe {args}"'''
+args = []
+related = []
+
+[[app]]
+name = "claude [ continue ]"
+path = '%USERPROFILE%\.local\bin\claude.exe'
+command = '''powershell.exe -Command "Set-Location -LiteralPath '{location}'; claude.exe {args}"'''
+args = ["--continue"]
+related = []
+
+[service]
+name = "ProxiFyreService"
+
+[astrill]
+path = '%ProgramFiles(x86)%\Astrill\astrill.exe'
+# 菜单点击位置按此版本适配。Astrill 升级后需重新确认位置，再改这里。
+version = "3.10.0.3073"
+adapter = "Astrill VPN"
+stealth_process = "asovpnc.exe"
+application_filter = "Tunnel all apps"
+site_filter = "Tunnel all sites"

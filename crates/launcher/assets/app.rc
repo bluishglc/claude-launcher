@@ -1,0 +1,27 @@
+#pragma code_page(65001)
+// 图标由同目录的 icon.png 转换而来；编号须与 main.rs 中的 Icon 一致。
+// 编号最小的是 exe 文件的图标；另外两个在右下角加了状态角标。
+1 ICON "icon.ico"
+2 ICON "tray-ok.ico"
+3 ICON "tray-error.ico"
+
+// 通知和任务管理器中显示的名称取自 FileDescription。
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Claude Launcher"
+            VALUE "ProductName", "Claude Launcher"
+            VALUE "FileVersion", "0.1.0"
+            VALUE "ProductVersion", "0.1.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
