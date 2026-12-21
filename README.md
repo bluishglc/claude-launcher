@@ -41,7 +41,7 @@ Claude Launcher 是一个 Claude Code 的启动器 + 守护进程，通过它启
 
 ### 1.2 便携版安装
 
-**1. 下载**：下载地址：（待补充）
+**1. 下载**：下载地址：[https://github.com/bluishglc/claude-launcher/releases/download/v0.1.0/claude-launcher-0.1.0.zip](https://github.com/bluishglc/claude-launcher/releases/download/v0.1.0/claude-launcher-0.1.0.zip)
 
 压缩包名为 `claude-launcher-<版本>.zip`，以下命令用 `*` 代替版本号。
 
