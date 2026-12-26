@@ -16,6 +16,7 @@ related = []
 
 [service]
 name = "ProxiFyreService"
+proxy_ip = "156.0.95.71"
 
 [astrill]
 path = '%ProgramFiles(x86)%\Astrill\astrill.exe'

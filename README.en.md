@@ -134,9 +134,9 @@ When checking the filters, Launcher will operate the Astrill window automaticall
 
 ## 4. Configuration File: `launcher.toml`
 
-The program reads `launcher.toml` from the **directory containing the executable**. After installation, the default path is `%APPDATA%\claude-launcher\launcher.toml`. `launcher.example.toml` is only a sample; the program does not read it.
+The program reads `launcher.toml` from the **directory containing the executable**. After installation, the default path is `%APPDATA%\claude-launcher\launcher.toml`. `launcher.example.toml` is only a sample; the program does not read it. **NOTE：change the proxy_ip to your own!**
 
-Set the `APP_LAUNCHER_CONFIG` environment variable to use a different configuration file. Relative paths are resolved against the current directory. This variable also affects `launcher-cli.exe` and `firewall.ps1`. Applications started by Launcher do not inherit this variable.
+Set the `CLAUDE_LAUNCHER_CONFIG` environment variable to use a different configuration file. Relative paths are resolved against the current directory. This variable also affects `launcher-cli.exe` and `firewall.ps1`. Applications started by Launcher do not inherit this variable.
 
 ```toml
 [[app]]
@@ -155,6 +155,7 @@ related = []
 
 [service]
 name = "ProxiFyreService"
+proxy_ip = "111.111.111.111"                # change to your proxy IP
 
 [astrill]
 path = '%ProgramFiles(x86)%\Astrill\astrill.exe'
@@ -235,7 +236,15 @@ command = '''powershell.exe -Command "Set-Location -LiteralPath '{location}'; ex
 | `astrill.application_filter` | Required Application Filter value. It must exactly match the text displayed in the UI. |
 | `astrill.site_filter` | Required Site Filter value. It must exactly match the text displayed in the UI. |
 
-### 4.5 When Changes Take Effect
+### 4.5 Public IP Check
+
+Before starting an app, Launcher contacts a public IP lookup service over HTTPS to confirm that the IP it sees is `proxy_ip`. It uses `api.ipify.org`, `checkip.amazonaws.com`, and `ipv4.icanhazip.com` in that order, moving on to the next only when the previous one is unreachable. If none of them can be reached, the check fails.
+
+- `proxy_ip` is the IP that websites see. It is not necessarily the same as the proxy server address configured in ProxiFyre, so use the exit IP given by your proxy provider.
+- ProxiFyre decides whether to use the proxy on a per-program basis, and the lookup is made by Launcher itself. ProxiFyre must therefore **proxy `launcher.exe`, `launcher-cli.exe`, and the apps you want to start**. When `appNames` is `[""]`, all programs are proxied and no extra setup is needed.
+- The lookup runs only during a full check, not while apps are being monitored.
+
+### 4.6 When Changes Take Effect
 
 | Change | When it takes effect |
 |:---|:---|

@@ -1,4 +1,5 @@
 use std::ffi::OsString;
+use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
@@ -132,6 +133,8 @@ impl App {
 #[serde(deny_unknown_fields)]
 pub struct Service {
     pub name: String,
+    /// 经过代理后对外暴露的 IP。
+    pub proxy_ip: Ipv4Addr,
 }
 
 #[derive(Debug, PartialEq, Deserialize)]
@@ -244,6 +247,7 @@ path = 'C:\App\two.exe'
 
 [service]
 name = "ProxiFyreService"
+proxy_ip = "203.0.113.10"
 
 [astrill]
 path = 'C:\Astrill\astrill.exe'
@@ -258,6 +262,7 @@ site_filter = "Tunnel all sites"
     fn sample_config_is_valid() {
         let c = Config::parse(SAMPLE).unwrap();
         assert_eq!(c.service.name, "ProxiFyreService");
+        assert_eq!(c.service.proxy_ip, Ipv4Addr::new(203, 0, 113, 10));
         assert_eq!(c.astrill.application_filter, "Tunnel all apps");
     }
 
@@ -353,6 +358,16 @@ site_filter = "Tunnel all sites"
         assert!(same("GUP.exe", "Other.exe"));
         assert!(!same("\"Tunnel all sites\"", "\"Unblock sites\""));
         assert!(!same("ProxiFyreService", "Other"));
+        assert!(!same("203.0.113.10", "203.0.113.11"));
+    }
+
+    #[test]
+    fn requires_valid_proxy_ip() {
+        let error = changed("proxy_ip = \"203.0.113.10\"\n", "").unwrap_err();
+        assert!(error.contains("proxy_ip"), "{error}");
+        for bad in ["", "203.0.113", "203.0.113.10:1080", "proxy.example.com"] {
+            assert!(changed("203.0.113.10", bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

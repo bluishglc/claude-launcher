@@ -29,7 +29,7 @@ const USAGE: &str = "用法: launcher [应用名称 [--location 目录] [附加�
 
 检查网络设定，通过后启动应用，并在托盘中监控。
 应用在 launcher.exe 所在目录的 launcher.toml 中配置，不写名称时启动第一个。
-环境变量 APP_LAUNCHER_CONFIG 可以指定其他配置文件。
+环境变量 CLAUDE_LAUNCHER_CONFIG 可以指定其他配置文件。
 再次执行会再启动一个实例。--location 指定应用的工作目录，默认为当前目录。
 附加参数接在配置的 args 之后，只对这一次有效。
 

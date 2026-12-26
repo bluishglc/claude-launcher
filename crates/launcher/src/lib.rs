@@ -2,6 +2,7 @@
 
 pub mod app;
 pub mod config;
+pub mod exit_ip;
 pub mod firewall;
 pub mod guard;
 pub mod monitor;

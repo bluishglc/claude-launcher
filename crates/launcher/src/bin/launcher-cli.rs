@@ -9,13 +9,13 @@ use launcher::{Result, monitor};
 
 const USAGE: &str = "用法: launcher-cli --check system|menu|all|watch|programs
 诊断工具，不启动应用；启动应用请用 launcher.exe。
-  --check system    只做后台检查，不操作 Astrill 界面
+  --check system    只做后台检查（含联网查询对外 IP），不操作 Astrill 界面
           menu      打开 Astrill 菜单，把鼠标移到两个过滤器菜单项上，但不点击菜单项
           all       完整检查
           watch     持续打印服务、Astrill 和 VPN 的变化，不终止任何程序；Ctrl+C 结束
           programs  列出需要防火墙规则的程序，供 scripts\\firewall.ps1 使用
 使用程序所在目录的 launcher.toml，检查其中全部应用的防火墙规则；
-环境变量 APP_LAUNCHER_CONFIG 可以指定其他配置文件。
+环境变量 CLAUDE_LAUNCHER_CONFIG 可以指定其他配置文件。
 退出码: 0 正常  1 检查未通过  2 参数或配置错误";
 
 #[derive(Clone, Copy, Debug, PartialEq)]

@@ -9,7 +9,7 @@ launcher.exe 应用名称
   ├─ 已有 Launcher 在运行 → 把请求交给它，自己退出
   └─ 没有 → 成为托盘程序
        1. 开始监听网络变化（先监听再检查，检查期间的变化也能发现）
-       2. 后台检查：服务、Astrill、VPN、防火墙规则
+       2. 后台检查：服务、Astrill、VPN、防火墙规则、对外 IP
        3. 操作 Astrill 界面，读取两个过滤器
        4. 启动应用，持续监控
             ├─ 有新请求     → 检查该应用的防火墙规则后启动
@@ -28,7 +28,14 @@ launcher.exe 应用名称
 | VPN 已连接 | VPN 网卡已启用，且 `0.0.0.0/1` 和 `128.0.0.0/1` 两条路由都指向它 |
 | StealthVPN | `asovpnc.exe` 正在运行 |
 | 防火墙规则 | 防火墙已开启；规则存在、已启用，且在所有网络类型和协议上阻止该程序出站 |
+| 对外 IP | 通过 HTTPS 询问公共 IP 查询服务，结果必须等于 `proxy_ip` |
 | 过滤器 | 打开 Astrill 对应页面，用 UI Automation 读取下拉框的值 |
+
+### 对外 IP 检查
+
+服务在运行不等于代理有效，所以再确认一次实际的出口。请求由 Launcher 自己发出，用 WinHTTP 直接连接，忽略系统代理设置，避免查到的不是 ProxiFyre 的出口。
+
+有三个查询服务，前一个查询失败才用下一个。只要有一个返回了 IP，就以它为准，不符时不再询问其他服务；全部失败视为未通过。这一步放在操作 Astrill 界面之前，不符时可以尽早停止。
 
 ### 为什么要操作 Astrill 界面
 
@@ -75,6 +82,7 @@ Launcher 检查规则时不核对地址范围，请不要在系统防火墙中�
 
 - **StealthVPN 用排除法判断**：`asovpnc.exe` 运行即认为是 StealthVPN。前提是本机不使用其他也会启动该进程的模式。
 - **过滤器只在启动前读取一次**：运行期间依赖“修改过滤器会引起 VPN 重连”这一行为来发现变化。
+- **对外 IP 只在启动前查询一次，且查的是 Launcher 自己的出口**：ProxiFyre 按程序分流，如果它代理了 Launcher 却没有代理应用，这项检查发现不了。运行期间代理的出口改变，只要服务没有停止或重启，也不会发现。
 - **防火墙规则按程序生效**：应用启动的其他程序如果没有写进 `related`，就不受规则限制，但仍会随应用一起被终止。
 - **通过系统服务等方式间接启动的进程**不是应用的子进程，不在监控范围内。
 - **只适配了 Astrill 3.10.0.3073**，升级后需要重新适配。
@@ -93,6 +101,7 @@ Launcher 检查规则时不核对地址范围，请不要在系统防火墙中�
 | `crates/launcher/src/app.rs` | 检查与启动流程、日志、单实例 |
 | `crates/launcher/src/config.rs` | 读取和校验配置 |
 | `crates/launcher/src/system.rs` | 服务、进程、签名、网卡、路由的查询 |
+| `crates/launcher/src/exit_ip.rs` | 查询对外暴露的 IP |
 | `crates/launcher/src/ui.rs` | 操作 Astrill 界面；所有点击坐标都在这里 |
 | `crates/launcher/src/monitor.rs` | 监听网络变化 |
 | `crates/launcher/src/guard.rs` | 作业对象，启动和终止应用 |
@@ -106,7 +115,7 @@ Launcher 检查规则时不核对地址范围，请不要在系统防火墙中�
 
 ### 开发时的配置
 
-`cargo run` 使用项目根目录的 `dev.toml`，由 `.cargo/config.toml` 通过环境变量 `APP_LAUNCHER_CONFIG` 指定。这个文件需要自己创建，可以复制 `launcher.example.toml`，它已被 `.gitignore` 排除：
+`cargo run` 使用项目根目录的 `dev.toml`，由 `.cargo/config.toml` 通过环境变量 `CLAUDE_LAUNCHER_CONFIG` 指定。这个文件需要自己创建，可以复制 `launcher.example.toml`，它已被 `.gitignore` 排除：
 
 ```powershell
 Copy-Item .\launcher.example.toml .\dev.toml
@@ -122,6 +131,9 @@ cargo run --bin launcher-cli -- --check system
 
 ```powershell
 cargo test --workspace
+
+# 对外 IP 查询测试：需要联网，不接触 Astrill
+cargo test -p launcher --lib exit_ip -- --ignored --nocapture
 
 # 点击流程测试：使用模拟窗口，不接触 Astrill，但会移动鼠标几秒
 cargo test -p launcher --test fake_window -- --ignored

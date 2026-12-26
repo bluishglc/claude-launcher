@@ -13,7 +13,7 @@ use crate::config::{App, Config};
 use crate::guard::{self, Launched, Outcome, Requests};
 use crate::monitor::{Monitor, timestamp};
 use crate::ui::{AstrillUi, Filter};
-use crate::{Result, firewall, system, wide};
+use crate::{Result, exit_ip, firewall, system, wide};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Stage {
@@ -33,9 +33,9 @@ pub enum Progress {
 }
 
 /// 指定配置文件的环境变量，主要供开发时使用。
-pub const CONFIG_ENV: &str = "APP_LAUNCHER_CONFIG";
+pub const CONFIG_ENV: &str = "CLAUDE_LAUNCHER_CONFIG";
 
-/// 配置文件：设置了 `APP_LAUNCHER_CONFIG` 时用它，否则用程序所在目录的 launcher.toml。
+/// 配置文件：设置了 `CLAUDE_LAUNCHER_CONFIG` 时用它，否则用程序所在目录的 launcher.toml。
 pub fn config_path() -> PathBuf {
     resolve_config(std::env::var_os(CONFIG_ENV))
 }
@@ -112,6 +112,11 @@ pub fn check<'a>(
     step("Astrill 进程、签名和版本", process)?;
     step("VPN 已连接，模式为 StealthVPN", system::check_vpn(astrill))?;
     step("防火墙规则", firewall::check_rules(apps.iter().flat_map(App::programs)))?;
+    // 只核对点击位置时不需要联网查询。
+    if stage != Stage::Menu {
+        let ip = config.service.proxy_ip;
+        step(&format!("对外 IP 为 {ip}"), exit_ip::check(ip))?;
+    }
     if stage == Stage::System {
         return Ok(monitor);
     }

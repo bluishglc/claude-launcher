@@ -122,9 +122,9 @@ cd $env:APPDATA\claude-launcher
 
 ## 4. 配置文件 launcher.toml
 
-程序读取 **exe 所在目录**的 `launcher.toml`，安装后即 `%APPDATA%\claude-launcher\launcher.toml`。`launcher.example.toml` 只是示例，程序不会读取它。
+程序读取 **exe 所在目录**的 `launcher.toml`，安装后即 `%APPDATA%\claude-launcher\launcher.toml`。`launcher.example.toml` 只是示例，程序不会读取它。**注意：务必将 proxy_ip 改为你自己的 IP**
 
-设置环境变量 `APP_LAUNCHER_CONFIG` 可以改用其他配置文件，相对路径以当前目录为准。它同样影响 `launcher-cli.exe` 和 `firewall.ps1`。由 Launcher 启动的应用不会继承这个变量。
+设置环境变量 `CLAUDE_LAUNCHER_CONFIG` 可以改用其他配置文件，相对路径以当前目录为准。它同样影响 `launcher-cli.exe` 和 `firewall.ps1`。由 Launcher 启动的应用不会继承这个变量。
 
 ```toml
 [[app]]
@@ -143,6 +143,7 @@ related = []
 
 [service]
 name = "ProxiFyreService"
+proxy_ip = "111.111.111.111"                # 改成自己的代理出口 IP
 
 [astrill]
 path = '%ProgramFiles(x86)%\Astrill\astrill.exe'
@@ -221,7 +222,16 @@ command = '''powershell.exe -Command "Set-Location -LiteralPath '{location}'; ex
 | `astrill.application_filter` | 要求的 Application Filter，与界面文字完全一致 |
 | `astrill.site_filter` | 要求的 Site Filter，与界面文字完全一致 |
 
-### 4.5 修改后何时生效
+### 4.5 对外 IP 检查
+
+启动前，Launcher 通过 HTTPS 访问公共 IP 查询服务，确认看到的 IP 就是 `proxy_ip`。依次使用 `api.ipify.org`、`checkip.amazonaws.com` 和 `ipv4.icanhazip.com`，前一个无法访问时才用下一个；全部无法访问也算未通过。
+
+- `proxy_ip` 是网站看到的 IP，不一定等于 ProxiFyre 中填写的代理服务器地址，请以代理服务商提供的出口 IP 为准。
+- ProxiFyre 按程序决定是否走代理，而查询由 Launcher 自己发出。因此 ProxiFyre 需要**同时代理 `launcher.exe`、`launcher-cli.exe` 和要启动的应用**；`appNames` 为 `[""]` 时代理所有程序，无需另外设置。
+- 只在完整检查时查询，监控期间不再查询。
+
+
+### 4.6 修改后何时生效
 
 | 修改内容 | 何时生效 |
 |:---|:---|
