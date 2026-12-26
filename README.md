@@ -2,6 +2,8 @@
 
 # Claude Launcher —— 一个确保 Claude 始终运行在设定网络环境中的工具
 
+![](docs/cover.png)
+
 Claude Launcher 是一个 Claude Code 的启动器 + 守护进程，通过它启动 Claude Code 时，它会先检查 VPS/VPN 和代理软件是否已按预定的配置启动，如果没有，则不会启动 Claude Code；如果在使用 Claude Code 的过程中意外改动或终止了 VPS/VPN 或代理软件，它会立即阻断 Claude Code 的网路连接并终止程序，从而保护 Claude Code 不会限制的网络环境之外暴露。
 
 目前，支持对 Astrill VPN 和 ProxiFyre 的管理与监控，在启动前，它会确认以下各项，有任何一项不符合就不启动 Claude Code：
